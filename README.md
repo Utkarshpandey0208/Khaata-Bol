@@ -11,6 +11,12 @@ npm install
 npm run dev
 ```
 
+Or run with Docker on port `3000`:
+
+```bash
+docker compose up --build
+```
+
 For production builds and checks:
 
 ```bash
