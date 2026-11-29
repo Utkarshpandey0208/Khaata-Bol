@@ -211,22 +211,6 @@ export const VoiceDock: React.FC<VoiceDockProps> = ({
         {/* Frosted-Glass Floating Dock */}
         <div className="bg-white/90 dark:bg-[#161B22]/92 backdrop-blur-xl border border-[#E5E7EB] dark:border-[#262C36] rounded-[24px] p-2.5 shadow-[0_10px_34px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_34px_rgba(0,0,0,0.5)] space-y-2.5">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-0.5">
-            <button
-              type="button"
-              onClick={onToggleNoisyMarket}
-              title="Simulate noisy market audio on next voice/sample input"
-              className={`shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-all cursor-pointer active:scale-[0.97] ${
-                noisyMarketMode
-                  ? 'bg-amber-100 dark:bg-amber-500/20 text-[#B45309] dark:text-[#FBBF24] border-amber-300 dark:border-amber-500/40 ring-1 ring-amber-300/60'
-                  : 'bg-[#F6F7F9] dark:bg-[#222832] text-[#475569] dark:text-slate-300 border-[#E5E7EB] dark:border-[#2C3340] hover:text-[#0F172A] dark:hover:text-white'
-              }`}
-            >
-              <AudioLines className="w-3 h-3" />
-              <span>{noisyMarketMode ? 'Noisy Market: ON' : 'Noisy Market'}</span>
-            </button>
-            <span className="text-[10px] font-semibold text-[#475569] dark:text-slate-400 shrink-0 pl-0.5">
-              Try saying:
-            </span>
             {SAMPLE_PHRASES.map((phrase) => (
               <button
                 key={phrase.id}
@@ -238,6 +222,19 @@ export const VoiceDock: React.FC<VoiceDockProps> = ({
                 {phrase.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={onToggleNoisyMarket}
+              title="Simulate noisy background audio on the next input"
+              className={`shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-all cursor-pointer active:scale-[0.97] ${
+                noisyMarketMode
+                  ? 'bg-amber-100 dark:bg-amber-500/20 text-[#B45309] dark:text-[#FBBF24] border-amber-300 dark:border-amber-500/40'
+                  : 'bg-[#F6F7F9] dark:bg-[#222832] text-[#475569] dark:text-slate-400 border-[#E5E7EB] dark:border-[#2C3340] hover:text-[#0F172A] dark:hover:text-white'
+              }`}
+            >
+              <AudioLines className="w-3 h-3" />
+              <span>{noisyMarketMode ? 'Noisy Market: ON' : 'Noisy Market'}</span>
+            </button>
           </div>
 
           <div className="flex items-center justify-between gap-2 px-1">
