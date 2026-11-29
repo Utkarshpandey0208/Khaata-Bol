@@ -69,28 +69,25 @@ export function classifySpeechError(errorCode: string): {
     case 'service-not-allowed':
       return {
         kind: 'permission-denied',
-        userMessage:
-          'Mic permission blocked in this browser/webview. Open in Chrome/Edge or type / tap a prompt below.',
+        userMessage: 'Mic access blocked. Type below or tap a sample phrase.',
         requiresFallback: true,
       };
     case 'network':
       return {
         kind: 'network',
-        userMessage:
-          'Web Speech service unreachable here. Open in Chrome/Edge for live mic, or use Manual Input / quick prompts below.',
+        userMessage: 'Live mic unavailable here. Type below or tap a sample phrase.',
         requiresFallback: true,
       };
     case 'audio-capture':
       return {
         kind: 'audio-capture',
-        userMessage:
-          'No microphone detected or mic is busy. Check mic access or type manually below.',
+        userMessage: 'No mic detected. Type below or tap a sample phrase.',
         requiresFallback: true,
       };
     case 'no-speech':
       return {
         kind: 'no-speech',
-        userMessage: 'Koi awaaz nahi suni — mic ke paas bolein ya neeche manual type karein.',
+        userMessage: 'No speech heard — try again or type below.',
         requiresFallback: false,
       };
     case 'aborted':
@@ -102,7 +99,7 @@ export function classifySpeechError(errorCode: string): {
     default:
       return {
         kind: 'unknown',
-        userMessage: `Mic unavailable (${errorCode || 'error'}) — switched to Manual Mode.`,
+        userMessage: 'Mic unavailable. Type below or tap a sample phrase.',
         requiresFallback: true,
       };
   }
@@ -150,7 +147,7 @@ export class VoiceRecognitionController {
     if (!Ctor) {
       callbacks.onError(
         'unsupported',
-        'Browser SpeechRecognition unsupported — Fallback / Manual Mode active.',
+        'Voice unsupported in this browser. Type below or tap a sample phrase.',
         true,
         '',
       );

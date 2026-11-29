@@ -23,6 +23,7 @@ interface VoiceDockProps {
   onToggleNoisyMarket: () => void;
   onUndoLast: () => void;
   onDismissUndo: () => void;
+  onDismissMicError?: () => void;
   onToggleManualInput: () => void;
 }
 
@@ -43,33 +44,38 @@ export const VoiceDock: React.FC<VoiceDockProps> = ({
   onToggleNoisyMarket,
   onUndoLast,
   onDismissUndo,
+  onDismissMicError,
   onToggleManualInput,
 }) => {
   const [dockText, setDockText] = useState('');
   const manualInputRef = useRef<HTMLInputElement | null>(null);
   const pressStartRef = useRef<number | null>(null);
   const holdTriggeredRef = useRef(false);
+  const startedOnThisPressRef = useRef(false);
 
   const isListening = voiceState === 'listening';
   const isProcessing = voiceState === 'processing';
   const isFallback = voiceState === 'fallback';
 
-  // Automatically focus manual text input when fallback/manual drawer opens
+  // Automatically focus manual text input when fallback/manual drawer opens or a speech error triggers fallback
   useEffect(() => {
-    if ((manualInputOpen || isFallback) && !isListening && !isProcessing) {
+    if ((manualInputOpen || isFallback || Boolean(micError)) && !isListening && !isProcessing) {
       const timer = window.setTimeout(() => {
         manualInputRef.current?.focus();
       }, 40);
       return () => window.clearTimeout(timer);
     }
-  }, [manualInputOpen, isFallback, isListening, isProcessing]);
+  }, [manualInputOpen, isFallback, micError, isListening, isProcessing]);
 
   const handlePointerDown = () => {
     if (!speechSupported || isProcessing) return;
     if (!isListening) {
       pressStartRef.current = Date.now();
       holdTriggeredRef.current = false;
+      startedOnThisPressRef.current = true;
       onStartListening();
+    } else {
+      startedOnThisPressRef.current = false;
     }
   };
 
@@ -79,6 +85,7 @@ export const VoiceDock: React.FC<VoiceDockProps> = ({
     pressStartRef.current = null;
     if (heldMs > 320 && isListening) {
       holdTriggeredRef.current = true;
+      startedOnThisPressRef.current = false;
       onStopListening();
     }
   };
@@ -88,14 +95,19 @@ export const VoiceDock: React.FC<VoiceDockProps> = ({
       holdTriggeredRef.current = false;
       return;
     }
+    if (startedOnThisPressRef.current) {
+      startedOnThisPressRef.current = false;
+      return;
+    }
     if (isProcessing) return;
     if (!speechSupported) {
       onToggleManualInput();
+      window.setTimeout(() => manualInputRef.current?.focus(), 40);
       return;
     }
     if (isListening) {
       onStopListening();
-    } else if (pressStartRef.current === null) {
+    } else {
       onStartListening();
     }
   };
@@ -183,8 +195,18 @@ export const VoiceDock: React.FC<VoiceDockProps> = ({
         {(manualInputOpen || isFallback) && !isListening && !isProcessing && (
           <div className="bg-white/95 dark:bg-[#161B22]/95 backdrop-blur-md rounded-[20px] border border-[#E5E7EB] dark:border-[#262C36] p-2.5 shadow-lg space-y-1.5">
             {micError && (
-              <div className="text-[11px] font-medium text-[#B45309] dark:text-[#FBBF24] px-1 leading-snug">
-                {micError}
+              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#B45309] dark:text-[#FBBF24] px-1 leading-snug">
+                <span>{micError}</span>
+                {onDismissMicError && (
+                  <button
+                    type="button"
+                    onClick={onDismissMicError}
+                    aria-label="Dismiss mic notice"
+                    className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 px-1 cursor-pointer shrink-0"
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
             )}
             <form onSubmit={handleManualSubmit} className="flex gap-1.5">

@@ -925,13 +925,18 @@ export function App() {
           lastSavedAuto={undoSnapshot?.autoSaved ?? false}
           onStartListening={startListening}
           onStopListening={stopListening}
-          onSelectSamplePhrase={(text) =>
-            processCapturedUtterance(text, null, manualInputOpen)
-          }
-          onSubmitManualText={(text) => processCapturedUtterance(text, null, true)}
+          onSelectSamplePhrase={(text) => {
+            setMicError(null);
+            processCapturedUtterance(text, null, manualInputOpen);
+          }}
+          onSubmitManualText={(text) => {
+            setMicError(null);
+            processCapturedUtterance(text, null, true);
+          }}
           onToggleNoisyMarket={() => setNoisyMarketMode((v) => !v)}
           onUndoLast={handleUndoLast}
           onDismissUndo={() => setUndoSnapshot(null)}
+          onDismissMicError={() => setMicError(null)}
           onToggleManualInput={handleToggleManualInput}
         />
       </div>
